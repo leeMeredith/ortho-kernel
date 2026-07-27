@@ -109,8 +109,10 @@ marked dial.** This makes order irrelevant: `@preset 0.5 @names 0.9` and
 `@names 0.9 @preset 0.5` land on identical values, and the same holds for
 `setPreset()` before or after `setNames()`.
 
-Hosts also expose a clear operation that drops every mark and zeroes all seven
-dials — `cleardials` in Max, `clearDials()` in oF.
+Hosts also expose a clear operation that drops every mark, zeroes all seven
+dials, **and zeroes the preset** — `cleardials` in Max, `clearDials()` in oF.
+All three, not the first two: a live preset would refill every unmarked dial on
+the next change, silently undoing the clear.
 
 **Known divergence.** `ortho-max` saves dials into the patcher file, so on
 reload every dial fires its setter and marks itself explicit. Values survive
