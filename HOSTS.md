@@ -59,6 +59,23 @@ inspector, separate section in the docs — so the distinction stays legible.
 | `maxWords` (per sentence) | 12 | matches ofxOrtho's declared default |
 | `numSentences` (per paragraph) | 4 | Max's choice; ofxOrtho requires it explicitly |
 
+**These are ceilings on a random draw, not targets.** Word and sentence
+lengths vary below the value rather than sitting at it — deliberate, since
+uniform lengths read as a list rather than as prose.
+
+The paragraph path compounds this: `ortho_paragraph` draws a per-sentence
+ceiling below the caller's `maxWords` and `maxLetters`, then `ortho_sentence`
+draws each word below *that*. Paragraph output is therefore markedly shorter
+than `ortho_tokens` at the same settings — around two or three letters per word
+at `maxLetters` 8, short enough that different seeds begin to resemble each
+other.
+
+This is reference behavior, reproduced faithfully by the kernel, and it is not
+covered by the golden vectors — the published vectors exercise `ortho_tokens`
+only. Hosts must document it rather than compensate for it: a host that quietly
+scaled the value up would diverge from every other host. Changing it is a spec
+change, not a host change.
+
 `ofxOrtho` takes these as call arguments and remembers nothing between calls.
 `ortho-max` holds them as saved attributes, because a Max object is
 configured once in the patch rather than at each call site. That difference is
