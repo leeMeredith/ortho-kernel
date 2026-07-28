@@ -9,7 +9,7 @@
 
 set -u
 REF="${1:-../ortho}"
-VEC="$REF/test/vectors/v3"
+VEC="$REF/test/vectors/v4"
 
 if [ ! -d "$VEC" ]; then
   echo "error: vectors not found at $VEC"
@@ -38,7 +38,7 @@ done
 
 echo
 if [ "$fail" -eq 0 ]; then
-  echo "CONFORMANT — $pass/$pass vectors, spec 2.0, vectors v3"
+  echo "CONFORMANT — $pass/$pass vectors, spec 3.0, vectors v4"
   exit 0
 else
   echo "$fail FAILURE(S) — $pass passed"
