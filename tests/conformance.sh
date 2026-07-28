@@ -36,6 +36,28 @@ for f in "$VEC"/*.txt; do
   fi
 done
 
+# ---------------------------------------------------------------------------
+# Readable path. The vectors above exercise ortho_tokens only — deliberately,
+# since it carries no punctuation or capitalisation to keep in sync. But that
+# gap has hidden two real bugs that passed 7/7: a doubly-reduced word length in
+# spec 1.x, and English punctuation on every language in the first cut of 3.0.
+# These vectors close it.
+# ---------------------------------------------------------------------------
+RVEC="$REF/test/vectors/v4-readable"
+if [ -d "$RVEC" ]; then
+  for f in "$RVEC"/*.txt; do
+    base=$(basename "$f" .txt)
+    seed=$(echo "$base" | sed 's/seed_\([0-9]*\)_.*/\1/')
+    ./build/ortho_oracle_readable "$seed" 3 12 8 0.5 > build/rout.txt
+    if diff -q "$f" build/rout.txt >/dev/null; then
+      echo "PASS  readable/$base"; pass=$((pass+1))
+    else
+      echo "FAIL  readable/$base"; fail=$((fail+1))
+      diff "$f" build/rout.txt | head -6
+    fi
+  done
+fi
+
 echo
 if [ "$fail" -eq 0 ]; then
   echo "CONFORMANT — $pass/$pass vectors, spec 3.0, vectors v4"

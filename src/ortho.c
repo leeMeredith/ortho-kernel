@@ -22,7 +22,6 @@
 
 static const char CONSONANTS[]  = "bcdfghjklmnpqrstvwxz";        /* 20 */
 static const char VOWELS[]      = "aeiouy";                      /*  6 */
-static const char PUNCTUATION[] = ".?!";                         /*  3 */
 
 #define N_ALPHABET   26
 #define N_CONSONANTS 20
@@ -680,10 +679,17 @@ static void punctuate(ortho_t *o, ortho_token *buf, int n)
         if (end > n - 1) end = n - 1;
         if (start < n && end < n && start <= end) {
             char tmp[ORTHO_MAX_TOKEN];
-            tmp[0] = '"'; tmp[1] = '\0';
+            /* SPEC 3.0 §8: the dial decides how often, the seed decides which
+             * mark. A capitalised span reads as an utterance someone said; a
+             * lowercase one reads as a term held up for inspection. */
+            if (o->capitalize_quoted && buf[start].text[0] != '\0') {
+                buf[start].text[0] =
+                    (char)toupper((unsigned char)buf[start].text[0]);
+            }
+            str_copy(tmp, o->quote_open);
             str_append(tmp, buf[start].text);
             str_copy(buf[start].text, tmp);
-            str_append(buf[end].text, "\"");
+            str_append(buf[end].text, o->quote_close);
             claimed[start] = 1;
             claimed[end] = 1;
             if (o->has_section && start - 1 >= 0) {
@@ -700,9 +706,9 @@ static void punctuate(ortho_t *o, ortho_token *buf, int n)
         int i2 = 1 + ortho_prng_below(r, n - 1);
         if (i2 < n && !claimed[i2]) {
             char tmp[ORTHO_MAX_TOKEN];
-            tmp[0] = '"'; tmp[1] = '\0';
+            str_copy(tmp, o->quote_open);
             str_append(tmp, buf[i2].text);
-            str_append(tmp, "\"");
+            str_append(tmp, o->quote_close);
             str_copy(buf[i2].text, tmp);
             claimed[i2] = 1;
         }
@@ -726,12 +732,12 @@ static void punctuate(ortho_t *o, ortho_token *buf, int n)
             }
             if (next_is_function && since >= 2) {
                 if (ortho_prng_next(r) < d->commas) {
-                    str_append(buf[i].text, ",");
+                    str_append(buf[i].text, o->clause_mark);
                     since = 0;
                 }
             } else if (i >= lo && since >= 3) {
                 if (ortho_prng_next(r) < d->commas * 0.35) {
-                    str_append(buf[i].text, ",");
+                    str_append(buf[i].text, o->clause_mark);
                     since = 0;
                 }
             }
@@ -785,7 +791,8 @@ int ortho_sentence(ortho_t *o, int num_words, int max_letters,
     if (written > 0) {
         buf[0].text[0] = (char)toupper((unsigned char)buf[0].text[0]);
         str_append(buf[written - 1].text,
-                   (const char[]){ PUNCTUATION[ortho_prng_below(&o->rng, N_PUNCT)], '\0' });
+                   (const char[]){ o->terminals[ortho_prng_below(&o->rng,
+                       (int)strlen(o->terminals))], '\0' });
     }
     return written;
 }
