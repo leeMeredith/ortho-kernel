@@ -63,18 +63,20 @@ inspector, separate section in the docs — so the distinction stays legible.
 lengths vary below the value rather than sitting at it — deliberate, since
 uniform lengths read as a list rather than as prose.
 
-The paragraph path compounds this: `ortho_paragraph` draws a per-sentence
-ceiling below the caller's `maxWords` and `maxLetters`, then `ortho_sentence`
-draws each word below *that*. Paragraph output is therefore markedly shorter
-than `ortho_tokens` at the same settings — around two or three letters per word
-at `maxLetters` 8, short enough that different seeds begin to resemble each
-other.
+`ortho_paragraph` draws a per-sentence ceiling below `maxWords`, then passes
+`maxLetters` through unchanged; `ortho_sentence` draws each word's length below
+it. Sentence length varies, word length is reduced once. Paragraph words average
+about 4.8 letters at `maxLetters` 8.
 
-This is reference behavior, reproduced faithfully by the kernel, and it is not
-covered by the golden vectors — the published vectors exercise `ortho_tokens`
-only. Hosts must document it rather than compensate for it: a host that quietly
-scaled the value up would diverge from every other host. Changing it is a spec
-change, not a host change.
+Spec 1.x drew below *both*, which reduced word length twice and put paragraph
+words at two or three letters — below the digraph band, so paragraphs carried
+nothing seed-specific and seeds read alike. Corrected in spec 2.0 (§9).
+
+The readable paths are still not covered by the golden vectors, which exercise
+`ortho_tokens` only. That gap is why the 1.x behaviour survived unnoticed in
+three hosts. Hosts must not compensate for shaping behaviour locally: a host
+that scaled a value on its own would diverge from every other host. Changes here
+are spec changes.
 
 `ofxOrtho` takes these as call arguments and remembers nothing between calls.
 `ortho-max` holds them as saved attributes, because a Max object is
