@@ -215,13 +215,6 @@ static int wpick(ortho_prng *r, const double *cum, int n)
  * which appended clusters to templates that forbid them — a CVCV language
  * produced words like `rirgh`. Under this rule a CVCV language correctly has
  * no clusters at all, exactly as Hawaiian has none. */
-/* Slot-boundary offsets from the most recent ortho_run (SPEC §5.7).
- * -1 means that slot has no boundary: a cluster filled it as part of a
- * multi-slot unit. Written by ortho_run, read immediately after by the
- * erosion path. Costs no draws and changes no output. */
-static int  g_bounds[ORTHO_MAX_TOKEN + 1];
-static int  g_bounds_n = 0;
-
 static void ortho_run(ortho_t *o, int len, char *out)
 {
     ortho_prng *r = &o->rng;
@@ -242,13 +235,12 @@ static void ortho_run(ortho_t *o, int len, char *out)
     }
     slots[si] = '\0';
 
-    for (i = 0; i <= si && i <= ORTHO_MAX_TOKEN; i++) g_bounds[i] = -1;
-    g_bounds_n = si;
+    for (i = 0; i <= si && i <= ORTHO_MAX_TOKEN; i++) o->bounds[i] = -1;
 
     out[0] = '\0';
     i = 0;
     while (i < si) {
-        g_bounds[i] = (int)strlen(out);
+        o->bounds[i] = (int)strlen(out);
         if (slots[i] == 'V') {
             int vk = 0;
             while (i + vk < si && slots[i + vk] == 'V') vk++;
@@ -289,7 +281,7 @@ static void ortho_run(ortho_t *o, int len, char *out)
             i++;
         }
     }
-    g_bounds[si] = (int)strlen(out);
+    o->bounds[si] = (int)strlen(out);
 }
 
 /* One eroded function word (SPEC §5.7). Builds a full root, then truncates at
@@ -312,7 +304,7 @@ static void ortho_word_cut(ortho_t *o, int cut, int no_clusters, char *out)
             char last = R[k - 1], prev = R[k - 2];
             if (!(last == 'V' || (last == 'C' && prev == 'V'))) continue;
         }
-        if (g_bounds[k] >= 0) legal[nlegal++] = g_bounds[k];
+        if (o->bounds[k] >= 0) legal[nlegal++] = o->bounds[k];
     }
 
     if (nlegal == 0) { cluster_guard(out); return; }
